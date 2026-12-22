@@ -16,6 +16,7 @@
 package com.uber.h3core.util;
 
 import java.util.Objects;
+import org.jspecify.annotations.Nullable;
 
 /** Immutable two-dimensional spherical coordinates, in degrees. */
 public class LatLng {
@@ -37,7 +38,7 @@ public class LatLng {
   }
 
   @Override
-  public boolean equals(Object o) {
+  public boolean equals(@Nullable Object o) {
     if (this == o) return true;
     if (o == null || getClass() != o.getClass()) return false;
     LatLng coord = (LatLng) o;

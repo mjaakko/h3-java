@@ -27,6 +27,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import org.jspecify.annotations.Nullable;
 
 /**
  * H3Core provides all functions of the H3 API.
@@ -596,7 +597,7 @@ public class H3Core {
    * @param res Resolution of the desired indexes
    */
   public List<String> polygonToCellAddressesExperimental(
-      List<LatLng> points, List<List<LatLng>> holes, int res, PolygonToCellsFlags flags) {
+      List<LatLng> points, @Nullable List<List<LatLng>> holes, int res, PolygonToCellsFlags flags) {
     return h3ToStringList(polygonToCellsExperimental(points, holes, res, flags));
   }
 
@@ -609,7 +610,7 @@ public class H3Core {
    * @throws IllegalArgumentException Invalid resolution
    */
   public List<Long> polygonToCellsExperimental(
-      List<LatLng> points, List<List<LatLng>> holes, int res, PolygonToCellsFlags flags) {
+      List<LatLng> points, @Nullable List<List<LatLng>> holes, int res, PolygonToCellsFlags flags) {
     checkResolution(res);
 
     // pack the data for use by the polyfill JNI call
@@ -654,7 +655,7 @@ public class H3Core {
    * @param res Resolution of the desired indexes
    */
   public List<String> polygonToCellAddresses(
-      List<LatLng> points, List<List<LatLng>> holes, int res) {
+      List<LatLng> points, @Nullable List<List<LatLng>> holes, int res) {
     return h3ToStringList(polygonToCells(points, holes, res));
   }
 
@@ -666,7 +667,8 @@ public class H3Core {
    * @param res Resolution of the desired indexes
    * @throws IllegalArgumentException Invalid resolution
    */
-  public List<Long> polygonToCells(List<LatLng> points, List<List<LatLng>> holes, int res) {
+  public List<Long> polygonToCells(
+      List<LatLng> points, @Nullable List<List<LatLng>> holes, int res) {
     checkResolution(res);
 
     // pack the data for use by the polyfill JNI call

@@ -16,6 +16,7 @@
 package com.uber.h3core.util;
 
 import java.util.Objects;
+import org.jspecify.annotations.Nullable;
 
 /** Immutable two-dimensional IJ grid coordinates. */
 public class CoordIJ {
@@ -37,7 +38,7 @@ public class CoordIJ {
   }
 
   @Override
-  public boolean equals(Object o) {
+  public boolean equals(@Nullable Object o) {
     if (this == o) return true;
     if (o == null || getClass() != o.getClass()) return false;
     CoordIJ ij = (CoordIJ) o;

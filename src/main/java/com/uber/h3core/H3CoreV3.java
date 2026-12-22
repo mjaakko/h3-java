@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 /**
  * H3CoreV3 provides all functions of the H3 API with backwards compatible naming for the V3 API.
@@ -428,7 +429,8 @@ public class H3CoreV3 {
    * @param holes Geofences of any internal holes
    * @param res Resolution of the desired indexes
    */
-  public List<String> polyfillAddress(List<LatLng> points, List<List<LatLng>> holes, int res) {
+  public List<String> polyfillAddress(
+      List<LatLng> points, @Nullable List<List<LatLng>> holes, int res) {
     return h3Api.polygonToCellAddresses(points, holes, res);
   }
 
@@ -439,7 +441,7 @@ public class H3CoreV3 {
    * @param holes Geofences of any internal holes
    * @param res Resolution of the desired indexes
    */
-  public List<Long> polyfill(List<LatLng> points, List<List<LatLng>> holes, int res) {
+  public List<Long> polyfill(List<LatLng> points, @Nullable List<List<LatLng>> holes, int res) {
     return h3Api.polygonToCells(points, holes, res);
   }
 
