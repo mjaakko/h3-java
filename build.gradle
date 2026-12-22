@@ -62,7 +62,7 @@ compileJava {
 }
 
 // Task to build H3 native code
-task buildH3(type: Exec) {
+tasks.register('buildH3', Exec) {
     workingDir "${projectDir}"
     dependsOn compileJava
     if (System.getProperty('os.name').toLowerCase().contains('windows')) {
@@ -77,7 +77,7 @@ task buildH3(type: Exec) {
 }
 
 // Task to build H3 native code for Android only
-task buildH3Android(type: Exec) {
+tasks.register('buildH3Android', Exec) {
     mustRunAfter buildH3
     dependsOn compileJava
     workingDir "${projectDir}"
@@ -108,7 +108,7 @@ benchmarkClasses.each { taskName, className ->
     }
 }
 
-task benchmark {
+tasks.register('benchmark') {
     dependsOn benchmarkClasses.keySet()
 }
 
@@ -148,7 +148,7 @@ configurations {
 }
 
 // Android compilation task - compiles Java without native build
-task compileAndroidJava(type: JavaCompile) {
+tasks.register('compileAndroidJava', JavaCompile) {
     source = sourceSets.main.java
     classpath = sourceSets.main.compileClasspath
     destinationDirectory = file("${buildDir}/android-classes")
@@ -156,11 +156,11 @@ task compileAndroidJava(type: JavaCompile) {
 }
 
 // Android JAR task - creates JAR with only Android native libraries
-task androidJar(type: Jar) {
+tasks.register('androidJar', Jar) {
     dependsOn compileAndroidJava, buildH3Android
     archiveBaseName = 'h3-android'
     archiveVersion = project.version
-    
+
     from compileAndroidJava.destinationDirectory
     from(sourceSets.main.resources) {
         include 'android-arm/**'
@@ -169,23 +169,23 @@ task androidJar(type: Jar) {
         include 'android-x86_64/**'
         include 'META-INF/**'
     }
-    
+
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    
+
     manifest {
         attributes(
-            'Implementation-Title': 'H3 Android',
-            'Implementation-Version': project.version,
-            'Implementation-Vendor': 'Uber Technologies, Inc.'
+                'Implementation-Title': 'H3 Android',
+                'Implementation-Version': project.version,
+                'Implementation-Vendor': 'Uber Technologies, Inc.'
         )
     }
 }
 
 // Generate AndroidManifest.xml
-task generateAndroidManifest {
+tasks.register('generateAndroidManifest') {
     def manifestFile = file("${buildDir}/android/AndroidManifest.xml")
     outputs.file manifestFile
-    
+
     doLast {
         manifestFile.parentFile.mkdirs()
         manifestFile.text = '''<?xml version="1.0" encoding="utf-8"?>
@@ -197,17 +197,17 @@ task generateAndroidManifest {
 }
 
 // Android AAR task - creates AAR file
-task androidAar(type: Zip) {
+tasks.register('androidAar', Zip) {
     dependsOn androidJar, generateAndroidManifest
     archiveBaseName = 'h3-android'
     archiveVersion = project.version
     archiveExtension = 'aar'
-    
+
     // Map android-arm to armeabi-v7a (32-bit ARM)
     from('src/main/resources/android-arm') {
         into 'jni/armeabi-v7a'
     }
-    
+
     // Map android-arm64 to arm64-v8a (64-bit ARM)
     from('src/main/resources/android-arm64') {
         into 'jni/arm64-v8a'
@@ -226,7 +226,7 @@ task androidAar(type: Zip) {
     from(androidJar.outputs.files) {
         rename { 'classes.jar' }
     }
-    
+
     // Create AndroidManifest.xml for AAR
     from(generateAndroidManifest.outputs.files) {
         into '/'
@@ -283,13 +283,13 @@ sourcesJar {
 
 
 // Android sources JAR
-task androidSourcesJar(type: Jar) {
+tasks.register('androidSourcesJar', Jar) {
     dependsOn buildH3Android
 
     archiveBaseName = 'h3-android'
     archiveVersion = project.version
     archiveClassifier = 'sources'
-    
+
     from sourceSets.main.allSource
 }
 
@@ -347,21 +347,21 @@ publishing {
 }
 
 // Convenience tasks
-task buildAndroid {
+tasks.register('buildAndroid') {
     dependsOn androidAar, androidJar, androidSourcesJar
     description = 'Build all Android artifacts'
     group = 'build'
 }
 
-task publishAndroidLocal {
+tasks.register('publishAndroidLocal') {
     dependsOn publishAndroidMavenPublicationToMavenLocal
     description = 'Publish Android artifacts to local repository in dedicated h3-android directory'
     group = 'publishing'
-    
+
     doLast {
         def m2Repo = "${System.getProperty('user.home')}/.m2/repository"
         def androidDir = "${m2Repo}/com/uber/h3-android/${project.version}"
-        
+
         if (file(androidDir).exists()) {
             println "Published Android artifacts to com/uber/h3-android/${project.version}/"
         }
